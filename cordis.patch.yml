@@ -1,0 +1,10 @@
+# AI 账号中心。账号数据默认放在 $DSH_HOME/ai-accounts
+# （Windows 一般是 C:\Users\<用户名>\.dsh\ai-accounts），
+# 两个 DSH 宿主共用同一份账号表。需要改数据目录时，在 profile 的覆盖配置里
+# 给这个 row 设 dataDir；这里不写死任何本机路径。
+- insert:
+    - id: ai-accounts
+      name: 'dsh-ai-accounts'
+      config:
+        # 留空自动找 Edge/Chrome；装在别处时填完整路径
+        browserPath: ''

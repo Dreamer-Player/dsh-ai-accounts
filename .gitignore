@@ -1,0 +1,12 @@
+node_modules/
+.tmp-*/
+.live-test/
+ai-accounts/
+browser-tmp/
+*.log
+*.local.json
+*.tgz
+.env
+.env.*
+.DS_Store
+Thumbs.db
