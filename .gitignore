@@ -6,6 +6,7 @@ browser-tmp/
 *.log
 *.local.json
 *.tgz
+.npmrc
 .env
 .env.*
 .DS_Store
