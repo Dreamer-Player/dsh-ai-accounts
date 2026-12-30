@@ -29,8 +29,14 @@
       margin: 0 auto;
       background: var(--bg);
     }
+    .nav {
+      padding: 20px 46px 0;
+      font-size: 12px;
+    }
+    .nav a { color: #4d6391; text-decoration: none; }
+    .nav a:hover { color: var(--accent); }
     .hero {
-      padding: 42px 46px 30px;
+      padding: 24px 46px 30px;
       border-bottom: 1px solid var(--line);
       background: linear-gradient(160deg, #f8faff 0%, #ffffff 70%);
     }
@@ -177,7 +183,8 @@
       html { background: #fff; }
       body { font-size: 10.5pt; }
       .page { max-width: none; margin: 0; }
-      .hero { padding: 20px 0 16px; background: #fff; }
+      .nav { padding: 0 0 10px; }
+      .hero { padding: 10px 0 16px; background: #fff; }
       h1 { font-size: 28pt; }
       .subtitle { font-size: 11.5pt; }
       main { padding: 14px 0 8px; }
@@ -195,6 +202,7 @@
 </head>
 <body>
 <div class="page">
+  <div class="nav"><a href="index.html">← 插件索引</a></div>
   <header class="hero">
     <div class="eyebrow">DeepSeek Harness 插件</div>
     <h1>dsh-ai-accounts</h1>

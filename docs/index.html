@@ -2,11 +2,365 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <title>dsh-ai-accounts</title>
-  <meta http-equiv="refresh" content="0; url=dsh-ai-accounts.html">
-  <link rel="canonical" href="dsh-ai-accounts.html">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dreamer 的 DSH 插件</title>
+  <meta name="description" content="Dreamer 给 DeepSeek Harness 做的插件索引：dsh-ai-accounts、dsh-qq-vision，以及以后加进来的小工具。">
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #5c677d;
+      --line: #dce3ee;
+      --accent: #2856c7;
+      --accent-soft: #edf3ff;
+      --bg: #f4f6fa;
+      --card: #ffffff;
+      --soft: #f7f9fd;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      font: 14px/1.75 "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    a { color: #21418a; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 0;
+    }
+    .brand { font-weight: 800; letter-spacing: -.01em; color: #14213d; }
+    .brand span { color: #7a879d; font-weight: 500; }
+    .topbar nav { display: flex; gap: 14px; font-size: 12px; }
+    .topbar nav a { color: #4c5c77; text-decoration: none; }
+    .topbar nav a:hover { color: var(--accent); }
+    .hero {
+      margin: 12px 0 24px;
+      padding: 34px 34px 30px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: linear-gradient(150deg, #ffffff 0%, #f3f7ff 100%);
+      box-shadow: 0 8px 30px rgba(28, 49, 91, .05);
+    }
+    .eyebrow {
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 8px 0 8px;
+      font-size: 34px;
+      line-height: 1.18;
+      letter-spacing: -.035em;
+    }
+    .hero p { max-width: 650px; margin: 0 0 10px; color: #3c4b67; font-size: 15px; }
+    .hero .note { color: #657188; font-size: 12.5px; }
+    .hero .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border: 1px solid #cbd6e8;
+      border-radius: 7px;
+      background: #fff;
+      color: #233d73;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .btn.primary { border-color: #2856c7; background: #2856c7; color: #fff; }
+    .btn:hover { filter: brightness(.98); }
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 26px 0 12px;
+    }
+    h2 { margin: 0; font-size: 19px; letter-spacing: -.01em; }
+    .section-head .hint { color: #748198; font-size: 12px; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 14px;
+    }
+    .search {
+      flex: 1 1 220px;
+      min-width: 180px;
+      padding: 8px 11px;
+      border: 1px solid #ced8e8;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      outline: none;
+    }
+    .search:focus { border-color: #7c9be5; box-shadow: 0 0 0 3px #e7efff; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      padding: 5px 10px;
+      border: 1px solid #d5deec;
+      border-radius: 999px;
+      background: #fff;
+      color: #51607a;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .chip:hover { border-color: #a9bce6; color: var(--accent); }
+    .chip.active { border-color: #2856c7; background: #edf3ff; color: #21418a; font-weight: 700; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+      padding: 18px 18px 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--card);
+      box-shadow: 0 3px 14px rgba(28, 49, 91, .035);
+    }
+    .card-top { display: flex; justify-content: space-between; gap: 10px; align-items: start; }
+    .card h3 { margin: 0; font-size: 19px; letter-spacing: -.02em; }
+    .card .pkg { margin-top: 2px; color: #7a879d; font: 11.5px Consolas, "Cascadia Mono", monospace; }
+    .version {
+      flex: 0 0 auto;
+      padding: 2px 8px;
+      border: 1px solid #c7d5f3;
+      border-radius: 999px;
+      background: #f5f8ff;
+      color: #2856c7;
+      font: 11px Consolas, "Cascadia Mono", monospace;
+    }
+    .tagline { margin: 10px 0 7px; color: #293a58; font-weight: 600; }
+    .desc { margin: 0 0 12px; color: #5a6880; font-size: 12.5px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 14px; }
+    .tag { padding: 2px 7px; border-radius: 5px; background: #f2f5fb; color: #5d6d86; font-size: 11px; }
+    .card-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 4px; }
+    .card-links a { color: #2856c7; font-size: 12px; font-weight: 600; text-decoration: none; }
+    .card-links a:hover { text-decoration: underline; }
+    .card-links .sep { color: #c4cfdf; }
+    .empty { grid-column: 1 / -1; padding: 24px; border: 1px dashed #cbd6e8; border-radius: 10px; color: #6a7890; text-align: center; background: #fff; }
+    .note-card {
+      margin-top: 20px;
+      padding: 18px 20px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+    }
+    .note-card h3 { margin: 0 0 6px; font-size: 15px; }
+    .note-card p { margin: 0 0 8px; color: #5a6880; font-size: 12.5px; }
+    .note-card ul { margin: 6px 0 0; padding-left: 18px; color: #5a6880; font-size: 12.5px; }
+    .note-card li { margin: 3px 0; }
+    .design {
+      margin-top: 20px;
+      padding: 20px 22px;
+      border-left: 3px solid #2856c7;
+      border-radius: 0 12px 12px 0;
+      background: #f7f9ff;
+    }
+    .design h3 { margin: 0 0 8px; font-size: 15px; }
+    .design p { margin: 0 0 8px; color: #50617f; font-size: 12.5px; }
+    .design p:last-child { margin-bottom: 0; }
+    footer {
+      padding: 24px 0 34px;
+      color: #7a879d;
+      font-size: 11.5px;
+    }
+    footer a { color: #4d6391; }
+    @media (max-width: 720px) {
+      .wrap { padding: 0 16px; }
+      .topbar { align-items: start; flex-direction: column; gap: 8px; }
+      .hero { padding: 24px 20px; }
+      h1 { font-size: 29px; }
+      .cards { grid-template-columns: 1fr; }
+      .section-head { align-items: start; flex-direction: column; gap: 4px; }
+    }
+  </style>
 </head>
 <body>
-  <p><a href="dsh-ai-accounts.html">打开 dsh-ai-accounts 插件介绍与更新日志</a></p>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">Dreamer <span>/ DSH Plugins</span></div>
+      <nav>
+        <a href="https://github.com/Dreamer-Player">GitHub</a>
+        <a href="https://dsh-plugin.org/">DSH 插件市场</a>
+      </nav>
+    </div>
+
+    <header class="hero">
+      <div class="eyebrow">Little tools for DeepSeek Harness</div>
+      <h1>Dreamer 的 DSH 插件</h1>
+      <p>给 DeepSeek Harness 做的小插件。放在这个页面，方便自己找，也方便别人一眼看完。</p>
+      <p class="note">插件本身在各自的仓库里迭代；这里只做入口、版本和说明。网页公开，不需要登录。</p>
+      <div class="actions">
+        <a class="btn primary" href="dsh-ai-accounts.html">先看看 AI 账号中心</a>
+        <a class="btn" href="plugins.json">插件数据（JSON）</a>
+        <a class="btn" href="https://github.com/Dreamer-Player">GitHub 主页</a>
+      </div>
+    </header>
+
+    <div class="section-head">
+      <h2>插件索引</h2>
+      <span class="hint" id="count">正在读取…</span>
+    </div>
+
+    <div class="controls">
+      <input class="search" id="search" type="search" placeholder="搜索插件名、标签或关键词…" aria-label="搜索插件">
+      <div class="chips" id="chips"></div>
+    </div>
+
+    <div class="cards" id="cards"></div>
+
+    <div class="design">
+      <h3>设计手记</h3>
+      <p>做这个站时，我想的不是做一个很重的门户，而是一个安静的入口：插件各自在自己的仓库里成长，这里只负责把它们摆清楚。以后每做一个新插件，不用重做网页，只要加一条记录和一个介绍页。</p>
+      <p>所以卡片是从 <code>plugins.json</code> 读出来的，页面全是静态 HTML。没有数据库，没有构建步骤，也没有需要登录的后台。想改什么，改文件、推送、等 Actions 发布就好。</p>
+      <p>默认值也延续了同样的想法：花钱的搜索能力默认关，群聊没被 @ 不搜索；要用的时候再开。把选择留给使用者，不替他们决定。</p>
+    </div>
+
+    <div class="note-card">
+      <h3>以后怎么收录新插件</h3>
+      <p>这个小站是数据驱动的，新增插件只需要两步：</p>
+      <ul>
+        <li>在 <a href="plugins.json"><code>plugins.json</code></a> 里加一条记录（名称、版本、描述、标签、仓库链接、详情页文件名）。</li>
+        <li>在 <code>docs/</code> 下放一个同名详情页，例如 <code>my-plugin.html</code>。</li>
+      </ul>
+      <p>推送到 <code>main</code> 后，GitHub Actions 会自动把 <code>docs/</code> 发布到 Pages。卡片会自动出现，不用改首页。</p>
+    </div>
+
+    <footer>
+      <p>Dreamer 的 DSH 插件 · 纯静态页面 · 插件源码和更新日志以各自仓库为准。</p>
+      <p>本站内容通过 <a href="https://github.com/Dreamer-Player">GitHub</a> 公开。</p>
+    </footer>
+  </div>
+
+  <script>
+    const FALLBACK = [
+      {
+        id: 'dsh-ai-accounts', name: 'AI 账号中心', package: 'dsh-ai-accounts', version: '0.3.3',
+        tagline: '给每只 QQ AI 一份独立的网页能力、社交账号和资料库。',
+        description: '在 DSH 侧栏管理多只 QQ AI / 官方机器人的账号：网页搜索、HTTP 阅读、无头浏览器、社交资料、资料库和专属指令。支持按 QQ 号匹配；默认关闭花钱的网页能力，群聊未 @ 不搜索。',
+        tags: ['DSH', 'QQ', '账号管理', '网页搜索', '无头浏览器'],
+        repo: 'https://github.com/Dreamer-Player/dsh-ai-accounts',
+        npm: 'https://www.npmjs.com/package/dsh-ai-accounts',
+        hub: 'https://dsh-plugin.org/zh/plugins/dreamer-player/dsh-ai-accounts',
+        page: 'dsh-ai-accounts.html', pdf: 'dsh-ai-accounts.pdf', featured: true, updated: '2026-12-31'
+      },
+      {
+        id: 'dsh-qq-vision', name: 'QQ 识图', package: 'dsh-qq-vision', version: '0.3.0',
+        tagline: '把 QQ 图片交给便宜的视觉模型，主模型只看文字。',
+        description: '收到 QQ 图片后先用便宜的视觉模型转成一两句中文和图内文字，再注入主模型；主模型不碰原图，省 token。支持多个 QQAI 的群聊 / 私聊分别开关，开关指令可自定义。',
+        tags: ['DSH', 'QQ', '识图', '省 token'],
+        repo: 'https://github.com/Dreamer-Player/dsh-qq-vision',
+        npm: 'https://www.npmjs.com/package/dsh-qq-vision',
+        hub: '', page: 'dsh-qq-vision.html', pdf: '', featured: false, updated: '2026-12-29'
+      }
+    ];
+
+    let plugins = FALLBACK.slice();
+    let activeTag = '全部';
+    let query = '';
+
+    const cardsEl = document.getElementById('cards');
+    const chipsEl = document.getElementById('chips');
+    const countEl = document.getElementById('count');
+    const searchEl = document.getElementById('search');
+
+    function esc(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    function renderChips() {
+      const tags = ['全部', ...Array.from(new Set(plugins.flatMap((plugin) => plugin.tags || [])))];
+      chipsEl.innerHTML = tags.map((tag) =>
+        `<button class="chip${tag === activeTag ? ' active' : ''}" type="button" data-tag="${esc(tag)}">${esc(tag)}</button>`
+      ).join('');
+      for (const button of chipsEl.querySelectorAll('button')) {
+        button.addEventListener('click', () => {
+          activeTag = button.dataset.tag;
+          renderChips();
+          renderCards();
+        });
+      }
+    }
+
+    function renderCards() {
+      const q = query.trim().toLowerCase();
+      const list = plugins
+        .filter((plugin) => activeTag === '全部' || (plugin.tags || []).includes(activeTag))
+        .filter((plugin) => {
+          if (!q) return true;
+          return [plugin.name, plugin.package, plugin.tagline, plugin.description, ...(plugin.tags || [])]
+            .join(' ').toLowerCase().includes(q);
+        })
+        .sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)) || String(b.updated).localeCompare(String(a.updated)));
+
+      countEl.textContent = `共 ${plugins.length} 个插件，当前显示 ${list.length} 个`;
+      if (!list.length) {
+        cardsEl.innerHTML = '<div class="empty">没有匹配的插件。换个关键词或标签试试。</div>';
+        return;
+      }
+      cardsEl.innerHTML = list.map((plugin) => {
+        const links = [
+          plugin.page ? `<a href="${esc(plugin.page)}">查看介绍</a>` : '',
+          plugin.repo ? `<a href="${esc(plugin.repo)}" target="_blank" rel="noreferrer">GitHub</a>` : '',
+          plugin.npm ? `<a href="${esc(plugin.npm)}" target="_blank" rel="noreferrer">npm</a>` : '',
+          plugin.hub ? `<a href="${esc(plugin.hub)}" target="_blank" rel="noreferrer">DSH 市场</a>` : '',
+          plugin.pdf ? `<a href="${esc(plugin.pdf)}" target="_blank" rel="noreferrer">PDF</a>` : ''
+        ].filter(Boolean).join('<span class="sep">·</span>');
+        return `
+          <article class="card">
+            <div class="card-top">
+              <div>
+                <h3>${esc(plugin.name)}</h3>
+                <div class="pkg">${esc(plugin.package)}</div>
+              </div>
+              <span class="version">v${esc(plugin.version)}</span>
+            </div>
+            <p class="tagline">${esc(plugin.tagline)}</p>
+            <p class="desc">${esc(plugin.description)}</p>
+            <div class="tags">${(plugin.tags || []).map((tag) => `<span class="tag">${esc(tag)}</span>`).join('')}</div>
+            <div class="card-links">${links}</div>
+          </article>`;
+      }).join('');
+    }
+
+    async function loadPlugins() {
+      try {
+        const response = await fetch('plugins.json', { cache: 'no-store' });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        if (Array.isArray(data) && data.length) plugins = data;
+      } catch (error) {
+        console.warn('plugins.json 读取失败，使用页面内置列表', error);
+      }
+      renderChips();
+      renderCards();
+    }
+
+    searchEl.addEventListener('input', () => {
+      query = searchEl.value;
+      renderCards();
+    });
+
+    loadPlugins();
+  </script>
 </body>
 </html>

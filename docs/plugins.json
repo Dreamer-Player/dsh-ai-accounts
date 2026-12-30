@@ -1,0 +1,36 @@
+[
+  {
+    "id": "dsh-ai-accounts",
+    "name": "AI 账号中心",
+    "package": "dsh-ai-accounts",
+    "version": "0.3.3",
+    "status": "可用",
+    "tagline": "给每只 QQ AI 一份独立的网页能力、社交账号和资料库。",
+    "description": "在 DSH 侧栏管理多只 QQ AI / 官方机器人的账号：网页搜索、HTTP 阅读、无头浏览器、社交资料、资料库和专属指令。支持按 QQ 号匹配；默认关闭花钱的网页能力，群聊未 @ 不搜索。",
+    "tags": ["DSH", "QQ", "账号管理", "网页搜索", "无头浏览器"],
+    "repo": "https://github.com/Dreamer-Player/dsh-ai-accounts",
+    "npm": "https://www.npmjs.com/package/dsh-ai-accounts",
+    "hub": "https://dsh-plugin.org/zh/plugins/dreamer-player/dsh-ai-accounts",
+    "page": "dsh-ai-accounts.html",
+    "pdf": "dsh-ai-accounts.pdf",
+    "featured": true,
+    "updated": "2026-12-31"
+  },
+  {
+    "id": "dsh-qq-vision",
+    "name": "QQ 识图",
+    "package": "dsh-qq-vision",
+    "version": "0.3.0",
+    "status": "可用",
+    "tagline": "把 QQ 图片交给便宜的视觉模型，主模型只看文字。",
+    "description": "收到 QQ 图片后先用便宜的视觉模型转成一两句中文和图内文字，再注入主模型；主模型不碰原图，省 token。支持多个 QQAI 的群聊 / 私聊分别开关，开关指令可自定义。",
+    "tags": ["DSH", "QQ", "识图", "省 token"],
+    "repo": "https://github.com/Dreamer-Player/dsh-qq-vision",
+    "npm": "https://www.npmjs.com/package/dsh-qq-vision",
+    "hub": "",
+    "page": "dsh-qq-vision.html",
+    "pdf": "",
+    "featured": false,
+    "updated": "2026-12-29"
+  }
+]
