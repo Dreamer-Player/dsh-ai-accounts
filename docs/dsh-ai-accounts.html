@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>dsh-ai-accounts · 插件介绍与更新日志</title>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #5c677d;
+      --line: #dce3ee;
+      --accent: #2856c7;
+      --accent-soft: #edf3ff;
+      --bg: #ffffff;
+      --soft: #f6f8fc;
+    }
+    * { box-sizing: border-box; }
+    html { background: #eef1f6; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      font: 14px/1.75 "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .page {
+      max-width: 880px;
+      margin: 0 auto;
+      background: var(--bg);
+    }
+    .hero {
+      padding: 42px 46px 30px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(160deg, #f8faff 0%, #ffffff 70%);
+    }
+    .eyebrow {
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 8px 0 6px;
+      font-size: 36px;
+      line-height: 1.15;
+      letter-spacing: -.03em;
+    }
+    .subtitle {
+      margin: 0 0 16px;
+      max-width: 640px;
+      color: #33415c;
+      font-size: 16px;
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      align-items: center;
+      margin-bottom: 18px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .badge {
+      padding: 2px 10px;
+      border: 1px solid #b9ccff;
+      border-radius: 999px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 700;
+    }
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .links a {
+      padding: 5px 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: #213b73;
+      text-decoration: none;
+      font-size: 12px;
+    }
+    main { padding: 28px 46px 18px; }
+    section { margin: 0 0 26px; }
+    h2 {
+      margin: 0 0 12px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid var(--line);
+      font-size: 18px;
+      letter-spacing: -.01em;
+    }
+    h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+    }
+    p { margin: 0 0 10px; }
+    .lead { font-size: 15px; color: #27344d; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 14px 0 0;
+    }
+    .card {
+      break-inside: avoid;
+      page-break-inside: avoid;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--soft);
+    }
+    .card strong { display: block; margin-bottom: 2px; color: #1d2f55; }
+    .card span { color: #4d5b73; font-size: 12.5px; }
+    pre {
+      margin: 8px 0 0;
+      padding: 12px 14px;
+      overflow: auto;
+      border: 1px solid #dbe3f1;
+      border-radius: 8px;
+      background: #f7f9fd;
+      color: #203257;
+      font: 12px/1.6 Consolas, "Cascadia Mono", monospace;
+      white-space: pre-wrap;
+    }
+    code { font-family: Consolas, "Cascadia Mono", monospace; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 12.5px;
+    }
+    th, td {
+      padding: 7px 9px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--soft); color: #34435f; font-weight: 700; }
+    .hint {
+      margin-top: 8px;
+      padding: 9px 11px;
+      border-left: 3px solid var(--accent);
+      background: var(--accent-soft);
+      color: #2f4574;
+      font-size: 12.5px;
+    }
+    .release {
+      break-inside: avoid;
+      page-break-inside: avoid;
+      margin: 0 0 16px;
+      padding-left: 16px;
+      border-left: 2px solid #c9d8ff;
+    }
+    .release h3 span {
+      margin-left: 9px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 400;
+    }
+    .release ul { margin: 4px 0 0; padding-left: 18px; }
+    .release li { margin: 2px 0; }
+    .boundary ul { margin: 6px 0 0; padding-left: 18px; }
+    .boundary li { margin: 3px 0; }
+    footer {
+      padding: 18px 46px 30px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 11.5px;
+    }
+    footer a { color: #23447e; }
+    @page { size: A4; margin: 15mm 15mm 16mm; }
+    @media print {
+      html { background: #fff; }
+      body { font-size: 10.5pt; }
+      .page { max-width: none; margin: 0; }
+      .hero { padding: 20px 0 16px; background: #fff; }
+      h1 { font-size: 28pt; }
+      .subtitle { font-size: 11.5pt; }
+      main { padding: 14px 0 8px; }
+      h2 { font-size: 14pt; }
+      pre { font-size: 9pt; }
+      .links a { border-color: #cbd5e5; }
+      footer { padding: 12px 0 0; }
+    }
+    @media (max-width: 640px) {
+      .hero, main, footer { padding-left: 20px; padding-right: 20px; }
+      .grid { grid-template-columns: 1fr; }
+      h1 { font-size: 30px; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+  <header class="hero">
+    <div class="eyebrow">DeepSeek Harness 插件</div>
+    <h1>dsh-ai-accounts</h1>
+    <p class="subtitle">AI 账号中心 —— 给同一个 DSH 里的每只 QQ AI / 官方机器人一份独立的网页能力、社交账号、资料库和专属指令。</p>
+    <div class="meta">
+      <span class="badge">v0.3.3</span>
+      <span>更新于 2026-12-31</span>
+      <span>Windows · DSH ≥ 0.2.0</span>
+    </div>
+    <div class="links">
+      <a href="https://github.com/Dreamer-Player/dsh-ai-accounts">GitHub 仓库</a>
+      <a href="https://www.npmjs.com/package/dsh-ai-accounts">npm 包</a>
+      <a href="https://dsh-plugin.org/zh/plugins/dreamer-player/dsh-ai-accounts">DSH 插件市场</a>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2>它是什么</h2>
+      <p class="lead"><strong>dsh-ai-accounts</strong> 解决的是“同一个 DSH 里养着多只 AI，但每只 AI 应该有不同能力和资料”的问题。它不连接 QQ，QQ 消息收发仍由 <code>dsh-qq-onebot</code> 等通道插件完成；本插件负责给每个 QQ 号 / 机器人 ID 匹配一份账号配置。</p>
+      <p>配置在 DSH 侧栏的“AI 账号中心”里完成：可以按账号单独开关网页能力，登记社交账号，维护资料库，配置专属触发指令，并测试搜索是否正常。</p>
+      <div class="grid">
+        <div class="card"><strong>侧栏账号管理</strong><span>账号列表、编辑、搜索测试、未保存草稿恢复。</span></div>
+        <div class="card"><strong>每 AI 独立网页能力</strong><span>搜索、HTTP 阅读、无头浏览器分别开关，默认关闭。</span></div>
+        <div class="card"><strong>4 个 AI 工具</strong><span><code>ai_web_search</code>、<code>ai_web_read</code>、<code>ai_browser</code>、<code>ai_account</code>。</span></div>
+        <div class="card"><strong>按 QQ 号匹配</strong><span>从 <code>dsh-qq</code> 会话记录识别机器人 QQ，优先按账号的 QQ 号匹配；匹配不到再回退工作目录。</span></div>
+        <div class="card"><strong>资料库与专属指令</strong><span>文档、社交账号、触发词都在侧栏维护；AI 可通过账号工具读取。</span></div>
+        <div class="card"><strong>隐私与安全</strong><span>浏览器只访问公开 <code>http(s)</code>，拒绝本机/局域网地址和密码框，默认不保存登录态、不返回截图。</span></div>
+        <div class="card"><strong>多宿主共享</strong><span>数据默认放在 <code>$DSH_HOME/ai-accounts</code>，同一台机器上的 DSH profile 共用。</span></div>
+        <div class="card"><strong>群聊/额度控制</strong><span>群聊未 @ 不搜索；同一条用户消息默认最多 1 次付费搜索。</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>安装</h2>
+      <p>在 DSH 插件里安装 npm 包，或者从 GitHub 源码安装：</p>
+      <pre><code>dsh plugin --profile web add dsh-ai-accounts
+# 或从源码
+dsh plugin --profile web add github:Dreamer-Player/dsh-ai-accounts</code></pre>
+      <p>桌面版也可以在“设置 → 插件”里安装或从本地目录添加。</p>
+      <div class="hint">网页搜索依赖 DSH 的 web provider。如果测试搜索报 <code>configured web provider "ddg" is not registered</code>，请在当前 DSH profile 安装并启用 <code>dsh-free-search</code>，或切换到一个已注册的 web provider。</div>
+    </section>
+
+    <section>
+      <h2>当前默认策略（0.3.3）</h2>
+      <table>
+        <thead><tr><th>配置</th><th>默认值</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><code>autoRead</code></td><td>关闭</td><td>搜索后不自动读取来源正文，确认稳定后再手动开启。</td></tr>
+          <tr><td><code>autoUseBrowser</code></td><td>关闭</td><td>手动读页默认走 HTTP，不自动启动无头浏览器。</td></tr>
+          <tr><td><code>autoReadPages</code> / <code>autoReadChars</code></td><td>1 / 3000</td><td>即使打开自动读页，也只补 1 个来源、最多 3000 字。</td></tr>
+          <tr><td>新账号网页开关</td><td>全关</td><td>搜索、HTTP 阅读、内置浏览器默认都不勾选。</td></tr>
+          <tr><td><code>groupSearchRequiresMention</code></td><td>开启</td><td>群聊里当前消息没有被 @ 时，会直接拦住网页搜索/读页/浏览器工具。</td></tr>
+          <tr><td><code>maxSearchesPerTurn</code></td><td>1</td><td>同一条用户消息默认最多 1 次付费搜索；原生 <code>web_search</code> 的多个 <code>queries</code> 按查询数计。</td></tr>
+        </tbody>
+      </table>
+      <p class="hint">这些是插件的默认行为。已经在侧栏启用的现有账号不会被静默改掉；群聊 @ 限制和每消息搜索上限会立即生效。</p>
+    </section>
+
+    <section>
+      <h2>更新日志</h2>
+
+      <div class="release">
+        <h3>0.3.3 <span>2026-12-31</span></h3>
+        <ul>
+          <li>群聊身份判断优先读取 <code>dsh-qq</code> 的 <code>session-state.json</code> 里的 <code>group</code> scope，再回退到 <code>群_*</code> 工作目录。</li>
+          <li>即使 QQ 会话没有按 peer 隔离工作目录（例如关闭 <code>isolateByPeer</code>），群聊“没被 @ 不允许搜索”的规则仍然生效。</li>
+          <li>补充 scope 解析和群聊 fallback 测试。</li>
+        </ul>
+      </div>
+
+      <div class="release">
+        <h3>0.3.2 <span>2026-12-31</span></h3>
+        <ul>
+          <li>新增 <code>groupSearchRequiresMention</code>：群聊里只有当前消息明确 @ 机器人时，才允许使用网页搜索、读链接和浏览器工具。</li>
+          <li>新增 <code>maxSearchesPerTurn</code>：同一条用户消息默认最多 1 次付费搜索；原生 <code>web_search</code> 的多个 <code>queries</code> 按查询数计数，<code>cache_search</code> / <code>free_search_test</code> 不计数。</li>
+          <li>群聊历史里旧的 @ 不再为新消息授权；<code>@全体成员</code> 不算 @。</li>
+          <li>新账号的搜索、HTTP 阅读、内置浏览器默认全部关闭。</li>
+          <li><code>autoUseBrowser</code> 默认关闭；自动读页默认 1 个来源、最多 3000 字。</li>
+          <li>账号提示词加入“搜索按次消耗额度”的提醒，不要为闲聊、复述或确认而搜索。</li>
+        </ul>
+      </div>
+
+      <div class="release">
+        <h3>0.3.1 <span>2026-12-30</span></h3>
+        <ul>
+          <li>自动读页改为默认关闭（<code>autoRead: false</code>），确认宿主环境和浏览器稳定后再手动开启。</li>
+          <li>自动读页说明和 UI 提示同步调整为“开启自动读页后”。</li>
+          <li>文档增加 <code>configured web provider "ddg" is not registered</code> 的排查说明：在当前 profile 安装并启用 <code>dsh-free-search</code>，或换用已注册的 provider。</li>
+        </ul>
+      </div>
+
+      <div class="release">
+        <h3>0.3.0 <span>2026-12-30</span></h3>
+        <ul>
+          <li>搜索后自动读来源：<code>web_search</code>、<code>multi_search</code>、<code>platform_search</code>、<code>ai_web_search</code> 等成功后，自动读取来源正文并附在同一个结果里。</li>
+          <li>读取工具在账号开启浏览器时，可回退到内置无头浏览器重新读取。</li>
+          <li>新增 <code>autoRead</code>、<code>autoUseBrowser</code>、<code>autoReadPages</code>、<code>autoReadChars</code>。</li>
+          <li><code>research</code>、缓存搜索和测试工具不重复做自动读页。</li>
+        </ul>
+      </div>
+
+      <div class="release">
+        <h3>0.2.0 <span>2026-12-30</span></h3>
+        <ul>
+          <li>按 QQ 号 / 机器人 ID 匹配账号：从 <code>dsh-qq-onebot</code> 的 <code>$DSH_HOME/dsh-qq*/session-state.json</code> 读取 QQ 会话对应的机器人 ID。</li>
+          <li>匹配不到 QQ 号时，再回退到工作目录匹配。</li>
+          <li>侧栏的 QQ 号和工作目录提示改为“QQ 号优先”。</li>
+          <li>新增 <code>src/qq-identity.js</code> 与对应测试。</li>
+        </ul>
+      </div>
+
+      <div class="release">
+        <h3>0.1.0 <span>2026-12-30</span></h3>
+        <ul>
+          <li>第一个公开版本：DSH 侧栏的 AI 账号中心，给同一个 DSH 里的多只 QQ AI / 官方机器人分别维护账号配置。</li>
+          <li>每个账号独立开关网页搜索、HTTP 阅读、内置无头浏览器。</li>
+          <li>提供 <code>ai_web_search</code>、<code>ai_web_read</code>、<code>ai_browser</code>、<code>ai_account</code> 四个工具。</li>
+          <li>社交账号资料登记、文档资料库、专属触发指令。</li>
+          <li>内置浏览器安全约束、多 profile 共享数据、完整 README 与测试。</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="boundary">
+      <h2>它不做什么</h2>
+      <ul>
+        <li>不连接 QQ，也不实现 QQ 官方机器人协议；QQ 收发由 <code>dsh-qq-onebot</code> 等通道插件完成。</li>
+        <li>社交账号只是资料登记，不是自动登录、发帖、私信平台。</li>
+        <li>内置浏览器不保存社交平台登录态；登录后的操作需要额外授权流程。</li>
+        <li>专属指令是提示层，不是硬拦截；<code>dsh-qq</code> 自己的本地指令仍然优先。</li>
+        <li>账号数据默认在 <code>$DSH_HOME/ai-accounts</code>，不要提交到 Git。</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <strong>dsh-ai-accounts</strong> · AI 账号中心 · v0.3.3 · 2026-12-31<br>
+    项目地址：<a href="https://github.com/Dreamer-Player/dsh-ai-accounts">github.com/Dreamer-Player/dsh-ai-accounts</a> ·
+    包地址：<a href="https://www.npmjs.com/package/dsh-ai-accounts">npmjs.com/package/dsh-ai-accounts</a> ·
+    市场：<a href="https://dsh-plugin.org/zh/plugins/dreamer-player/dsh-ai-accounts">dsh-plugin.org</a>
+  </footer>
+</div>
+</body>
+</html>
