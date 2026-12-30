@@ -208,8 +208,8 @@
       <p>给 DeepSeek Harness 做的小插件。放在这个页面，方便自己找，也方便别人一眼看完。</p>
       <p class="note">插件本身在各自的仓库里迭代；这里只做入口、版本和说明。网页公开，不需要登录。</p>
       <div class="actions">
-        <a class="btn primary" href="dsh-ai-accounts.html">先看看 AI 账号中心</a>
-        <a class="btn" href="plugins.json">插件数据（JSON）</a>
+        <a class="btn primary" id="hero-ai" href="dsh-ai-accounts.html">先看看 AI 账号中心</a>
+        <a class="btn" id="hero-data" href="plugins.json">插件数据（JSON）</a>
         <a class="btn" href="https://github.com/Dreamer-Player">GitHub 主页</a>
       </div>
     </header>
@@ -237,7 +237,7 @@
       <h3>以后怎么收录新插件</h3>
       <p>这个小站是数据驱动的，新增插件只需要两步：</p>
       <ul>
-        <li>在 <a href="plugins.json"><code>plugins.json</code></a> 里加一条记录（名称、版本、描述、标签、仓库链接、详情页文件名）。</li>
+        <li>在 <a id="note-data" href="plugins.json"><code>plugins.json</code></a> 里加一条记录（名称、版本、描述、标签、仓库链接、详情页文件名）。</li>
         <li>在 <code>docs/</code> 下放一个同名详情页，例如 <code>my-plugin.html</code>。</li>
       </ul>
       <p>推送到 <code>main</code> 后，GitHub Actions 会自动把 <code>docs/</code> 发布到 Pages。卡片会自动出现，不用改首页。</p>
@@ -271,6 +271,22 @@
         hub: '', page: 'dsh-qq-vision.html', pdf: '', featured: false, updated: '2026-12-29'
       }
     ];
+
+    // The page normally lives on GitHub Pages. htmlpreview.github.io is a
+    // fallback for the short window when Pages is unavailable; keep its
+    // relative links pointing at the raw repository pages.
+    const PREVIEW = location.hostname === 'htmlpreview.github.io';
+    const BLOB_BASE = 'https://github.com/Dreamer-Player/dsh-ai-accounts/blob/main/docs/';
+    const pageHref = (file) => PREVIEW
+      ? `https://htmlpreview.github.io/?${BLOB_BASE}${file}`
+      : file;
+    const fileHref = (file) => PREVIEW ? `${BLOB_BASE}${file}` : file;
+
+    if (PREVIEW) {
+      document.getElementById('hero-ai').href = pageHref('dsh-ai-accounts.html');
+      document.getElementById('hero-data').href = fileHref('plugins.json');
+      document.getElementById('note-data').href = fileHref('plugins.json');
+    }
 
     let plugins = FALLBACK.slice();
     let activeTag = '全部';
@@ -319,11 +335,11 @@
       }
       cardsEl.innerHTML = list.map((plugin) => {
         const links = [
-          plugin.page ? `<a href="${esc(plugin.page)}">查看介绍</a>` : '',
+          plugin.page ? `<a href="${esc(pageHref(plugin.page))}">查看介绍</a>` : '',
           plugin.repo ? `<a href="${esc(plugin.repo)}" target="_blank" rel="noreferrer">GitHub</a>` : '',
           plugin.npm ? `<a href="${esc(plugin.npm)}" target="_blank" rel="noreferrer">npm</a>` : '',
           plugin.hub ? `<a href="${esc(plugin.hub)}" target="_blank" rel="noreferrer">DSH 市场</a>` : '',
-          plugin.pdf ? `<a href="${esc(plugin.pdf)}" target="_blank" rel="noreferrer">PDF</a>` : ''
+          plugin.pdf ? `<a href="${esc(fileHref(plugin.pdf))}" target="_blank" rel="noreferrer">PDF</a>` : ''
         ].filter(Boolean).join('<span class="sep">·</span>');
         return `
           <article class="card">
