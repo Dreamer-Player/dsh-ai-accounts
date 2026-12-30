@@ -35,6 +35,17 @@ dsh plugin --profile web add github:Dreamer-Player/dsh-ai-accounts
 - **专属指令**：每个账号配置触发词、匹配方式和处理方式。它们是模型提示层，不是硬拦截；QQ 插件自己的本地指令仍优先。
 - **多宿主共享**：账号数据默认放在 `$DSH_HOME/ai-accounts`，不同 profile 装了同一个插件就读同一份。
 - **隐私与安全**：内置浏览器只访问公开 `http(s)`，拒绝本机/局域网地址和密码框，不返回截图，默认不保存登录态。
+- **按 QQ 号匹配**：接入 `dsh-qq-onebot` 时，会从它的会话记录识别当前 QQ 会话属于哪只机器人，优先用账号里的 QQ 号匹配；匹配不到再回退工作目录。
+
+## 账号怎么匹配
+
+按以下顺序找当前会话对应的账号：
+
+1. 插件配置里固定的 `accountId`（可选，强制绑定）。
+2. **QQ 号 / 机器人 ID**：`dsh-qq-onebot` 会把 QQ 会话的机器人 ID 记录在 `$DSH_HOME/dsh-qq*/session-state.json`。插件只读这份映射来识别当前会话属于哪只 bot，再和账号的 QQ 号比对。
+3. **工作目录**：QQ 号无法识别时，用 `workspace` 包含当前会话 cwd 的账号。
+
+所以用 `dsh-qq-onebot` 时，QQ 号填对就能匹配上，工作目录只是安全回退。换用其它 QQ 适配器，或者 `dsh-qq` 还没写出会话记录时，仍然可以用工作目录或 `accountId`。`dsh-qq` 的数据不在 `$DSH_HOME` 下时，可以在插件配置里设置 `qqStateRoot`。
 
 ## 它不做什么
 

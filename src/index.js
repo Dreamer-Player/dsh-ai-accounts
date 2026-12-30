@@ -8,7 +8,8 @@
  */
 
 import { mkdirSync } from 'node:fs'
-import { isAbsolute, resolve } from 'node:path'
+import { homedir } from 'node:os'
+import { basename, dirname, isAbsolute, join, resolve } from 'node:path'
 import {
   accountById,
   accountForCwd,
@@ -23,6 +24,7 @@ import {
 } from './store.js'
 import { fetchWithAccount, searchWithAccount } from './web.js'
 import { browserAvailable, browserRead } from './browser.js'
+import { readQqSessionIndex, resolveQqIdentity } from './qq-identity.js'
 
 const PREFIX = '/api/ai-accounts'
 const BODY_LIMIT = 8 * 1024 * 1024
@@ -82,18 +84,105 @@ function sessionCwd(ctx, agent) {
   return String(session?.header?.cwd ?? session?.cwd ?? '')
 }
 
+const qqAgentIds = new WeakMap()
+const qqStateIndexes = new Map()
+
+function expandHome(value) {
+  const text = String(value ?? '').trim()
+  if (!text) return ''
+  if (text === '~') return homedir()
+  if (text.startsWith('~/') || text.startsWith('~\\')) return join(homedir(), text.slice(2))
+  return text
+}
+
+function qqStateRoot(ctx, dataDir, config) {
+  const configured = expandHome(config?.qqStateRoot)
+  if (configured) return resolve(configured)
+  try {
+    const service = ctx?.get?.('dshHomePath')
+    const value = typeof service === 'function' ? service() : service
+    if (value && typeof value?.then !== 'function') return resolve(String(value))
+  } catch {
+    /* fall through to environment/default */
+  }
+  if (process.env.DSH_HOME) return resolve(process.env.DSH_HOME)
+  if (basename(dataDir) === 'ai-accounts') return resolve(dirname(dataDir))
+  return join(homedir(), '.dsh')
+}
+
+function qqSessionIndex(root) {
+  const now = Date.now()
+  const hit = qqStateIndexes.get(root)
+  if (hit && now - hit.at < 2000) return hit.value
+  const value = readQqSessionIndex(root)
+  qqStateIndexes.set(root, { at: now, value })
+  return value
+}
+
+function agentSessionId(agent) {
+  const session = agent?.session
+  return clean(
+    session?.header?.id
+      ?? session?.id
+      ?? agent?.sessionId
+      ?? agent?.id
+      ?? '',
+    160,
+  )
+}
+
+function qqSelfIdForAgent(ctx, dataDir, config, agent, registry) {
+  if (!agent) return ''
+  const cached = qqAgentIds.get(agent)
+  if (cached) return cached
+  const sessionId = agentSessionId(agent)
+  if (!sessionId) return ''
+  const root = qqStateRoot(ctx, dataDir, config)
+  const candidateIds = new Set()
+  for (const account of registry.accounts) {
+    if (account.platformId) candidateIds.add(String(account.platformId).trim())
+    if (account.appId) candidateIds.add(String(account.appId).trim())
+  }
+  const qqId = resolveQqIdentity({
+    sessionId,
+    cwd: sessionCwd(ctx, agent),
+    root,
+    candidateIds: [...candidateIds],
+    index: qqSessionIndex(root),
+  })
+  if (qqId) qqAgentIds.set(agent, qqId)
+  return qqId
+}
+
+function accountByQqId(registry, qqId, cwd) {
+  const wanted = clean(qqId, 160)
+  if (!wanted) return undefined
+  const matches = registry.accounts.filter((account) => (
+    clean(account.platformId, 160) === wanted || clean(account.appId, 160) === wanted
+  ))
+  if (!matches.length) return undefined
+  const enabled = matches.filter((account) => account.enabled)
+  const pool = enabled.length ? enabled : matches
+  return accountForCwd({ accounts: pool }, cwd, { includeDisabled: true }) || pool[0]
+}
+
 function resolveForAgent(ctx, dataDir, config, agent) {
   let registry
   try {
     registry = loadRegistry(dataDir)
   } catch {
-    return { registry: undefined, account: undefined, cwd: sessionCwd(ctx, agent) }
+    return { registry: undefined, account: undefined, cwd: sessionCwd(ctx, agent), qqId: '' }
   }
   const cwd = sessionCwd(ctx, agent)
   const configuredId = clean(config?.accountId, 80)
-  const account = (configuredId ? accountById(registry, configuredId) : undefined)
-    || accountForCwd(registry, cwd, { includeDisabled: true })
-  return { registry, account, cwd }
+  let account = configuredId ? accountById(registry, configuredId) : undefined
+  let qqId = ''
+  if (!account) {
+    qqId = qqSelfIdForAgent(ctx, dataDir, config, agent, registry)
+    if (qqId) account = accountByQqId(registry, qqId, cwd)
+  }
+  if (!account) account = accountForCwd(registry, cwd, { includeDisabled: true })
+  return { registry, account, cwd, qqId }
 }
 
 function summaryOf(account) {

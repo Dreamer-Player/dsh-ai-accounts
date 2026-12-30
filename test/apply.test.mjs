@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
-import { mkdtempSync, mkdirSync, rmSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { apply } from '../src/index.js'
+import { deriveSessionId } from '../src/qq-identity.js'
 import { loadRegistry, saveAccount } from '../src/store.js'
 
 const root = mkdtempSync(join(process.cwd(), '.tmp-ai-accounts-apply-'))
@@ -9,6 +10,14 @@ const dataDir = join(root, 'data')
 const workspace = join(root, 'bot-workspace')
 const cleanups = []
 mkdirSync(workspace, { recursive: true })
+
+const qqKey = 'qq:10001:private:20002@world3'
+const qqSessionId = deriveSessionId(qqKey)
+mkdirSync(join(root, 'dsh-qq'), { recursive: true })
+writeFileSync(join(root, 'dsh-qq', 'session-state.json'), JSON.stringify({
+  sessions: { [qqKey]: qqSessionId },
+  gens: {},
+}), 'utf8')
 
 try {
   saveAccount(dataDir, {
@@ -90,7 +99,7 @@ try {
     effect(fn) { const dispose = fn(); cleanups.push(dispose); return dispose },
   }
 
-  apply(ctx, { dataDir })
+  apply(ctx, { dataDir, qqStateRoot: root })
   assert.equal(tools.size, 4)
   assert.ok(tools.has('ai_web_search'))
   assert.ok(tools.has('ai_web_read'))
@@ -122,6 +131,27 @@ try {
   assert.match(prompt, /查一下/)
   assert.match(prompt, /B站/)
   assert.match(prompt, /ai_web_search/)
+
+  // A QQ session id resolves to the account by its bot QQ, even when its cwd
+  // is not under the account's workspace.
+  const qqAgent = {
+    session: { header: { id: qqSessionId, cwd: join(root, 'outside-workspace') } },
+    ctx: {
+      get(name) {
+        if (name === 'systemPrompt') {
+          return {
+            section(section) { sections.push(section); return () => {} },
+          }
+        }
+        return undefined
+      },
+      effect(fn) { return fn() },
+    },
+  }
+  listeners.get('agent/created')({ agent: qqAgent })
+  const qqPrompt = sections[sections.length - 1].text()
+  assert.match(qqPrompt, /测试机器人/)
+  assert.match(qqPrompt, /当前账号/)
 
   const search = await tools.get('ai_web_search').execute({ query: '天气' }, { agent, signal: new AbortController().signal })
   assert.equal(search.ok, true)

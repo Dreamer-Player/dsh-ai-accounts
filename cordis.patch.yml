@@ -8,3 +8,5 @@
       config:
         # 留空自动找 Edge/Chrome；装在别处时填完整路径
         browserPath: ''
+        # dsh-qq-onebot 的会话状态目录；留空自动用 $DSH_HOME 下的 dsh-qq*
+        qqStateRoot: ''
