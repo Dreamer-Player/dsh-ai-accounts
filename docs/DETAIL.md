@@ -47,13 +47,13 @@
 
 ## 自动读网页
 
-当账号启用搜索、HTTP 阅读或内置浏览器时，插件会在现有网页工具执行后自动接一步：
+默认关闭；确认云上 DSH 与浏览器稳定后，在插件配置里设 `autoRead: true` 再开启。开启后，当账号启用搜索、HTTP 阅读或内置浏览器时，插件会在现有网页工具执行后自动接一步：
 
 - 搜索工具（`web_search`、`multi_search`、`platform_search`、`ai_web_search` 等）成功后，自动读取前 2 个来源，把正文附在同一个工具结果里。`research`、缓存搜索和测试工具不重复处理。
 - 读取工具（`web_fetch`、`ai_web_read` 等）在账号开启内置浏览器且本机可用时，会改用无头浏览器读取；否则保留原来的 HTTP 结果。
 - 自动读取优先用浏览器，读不到再退回 HTTP。搜索工具本身也会按账号拦截关闭的能力。
 - 不需要给 AI 配置“先搜索再打开”的专属指令；AI 正常调用原生网页工具即可。
-- 配置项：`autoRead`（默认开）、`autoUseBrowser`（默认开）、`autoReadPages`（默认 2）、`autoReadChars`（默认 6000）。
+- 配置项：`autoRead`（默认关，0.3.1 起）、`autoUseBrowser`（默认开）、`autoReadPages`（默认 2）、`autoReadChars`（默认 6000）。
 
 ## 与 QQ 插件的关系
 

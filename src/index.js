@@ -391,7 +391,7 @@ export const inject = []
 export function apply(ctx, config) {
   const dataDir = resolveDataDir(config)
   const browserReady = browserAvailable(config)
-  const autoRead = config?.autoRead !== false
+  const autoRead = config?.autoRead === true
   const autoUseBrowser = config?.autoUseBrowser !== false
   const autoReadPages = intSetting(config?.autoReadPages, 2, 1, 5)
   const autoReadChars = intSetting(config?.autoReadChars, 6000, 1000, 16000)

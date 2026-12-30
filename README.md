@@ -49,7 +49,7 @@ dsh plugin --profile web add github:Dreamer-Player/dsh-ai-accounts
 
 ## 自动读网页
 
-当前账号启用了网页搜索、HTTP 阅读或内置浏览器后，插件会自动把“搜一下”和“打开原文”接起来，不需要给每个账号写触发指令：
+默认关闭；确认云上 DSH 与浏览器稳定后，在插件配置里设 `autoRead: true` 再开启。开启后，当前账号启用了网页搜索、HTTP 阅读或内置浏览器时，插件会把“搜一下”和“打开原文”接起来，不需要给每个账号写触发指令：
 
 - 搜索工具（`web_search`、`multi_search`、`platform_search`、`ai_web_search` 等）返回后，自动打开前 2 个来源，把正文附在同一个工具结果里。
 - 读取工具（`web_fetch`、`ai_web_read` 等）在账号开启内置浏览器时，会用无头浏览器重新读取，返回更完整的正文。
@@ -58,7 +58,7 @@ dsh plugin --profile web add github:Dreamer-Player/dsh-ai-accounts
 
 插件配置项：
 
-- `autoRead`：总开关，默认 `true`。
+- `autoRead`：总开关，默认 `false`（0.3.1 起；确认宿主稳定后再开）。
 - `autoUseBrowser`：自动读页优先用浏览器，默认 `true`。
 - `autoReadPages`：每次搜索最多自动读几个来源，默认 2，范围 1–5。
 - `autoReadChars`：每篇自动读入的正文字符数上限，默认 6000。

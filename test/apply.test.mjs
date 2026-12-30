@@ -99,7 +99,7 @@ try {
     effect(fn) { const dispose = fn(); cleanups.push(dispose); return dispose },
   }
 
-  apply(ctx, { dataDir, qqStateRoot: root })
+  apply(ctx, { dataDir, qqStateRoot: root, autoRead: true })
   assert.equal(tools.size, 4)
   assert.ok(tools.has('ai_web_search'))
   assert.ok(tools.has('ai_web_read'))
