@@ -355,7 +355,7 @@ window.__ModuleLoader__.load({
         enabled: true,
         workspace: '',
         notes: '',
-        web: { search: true, fetch: true, maxResults: 5 },
+        web: { search: false, fetch: false, browser: false, maxResults: 5 },
         commands: [],
         socials: [],
         docs: [],

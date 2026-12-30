@@ -69,7 +69,7 @@ const MIME_BY_EXTENSION = {
   '.gif': 'image/gif',
 }
 
-const DEFAULT_WEB = { search: true, fetch: true, browser: true, maxResults: 5 }
+const DEFAULT_WEB = { search: false, fetch: false, browser: false, maxResults: 5 }
 
 function nowIso() {
   return new Date().toISOString()

@@ -13,9 +13,11 @@ mkdirSync(workspace, { recursive: true })
 
 const qqKey = 'qq:10001:private:20002@world3'
 const qqSessionId = deriveSessionId(qqKey)
+const groupKey = 'qq:10001:group:30003@world3'
+const groupSessionId = deriveSessionId(groupKey)
 mkdirSync(join(root, 'dsh-qq'), { recursive: true })
 writeFileSync(join(root, 'dsh-qq', 'session-state.json'), JSON.stringify({
-  sessions: { [qqKey]: qqSessionId },
+  sessions: { [qqKey]: qqSessionId, [groupKey]: groupSessionId },
   gens: {},
 }), 'utf8')
 
@@ -26,6 +28,7 @@ try {
     kind: 'qq-personal',
     platformId: '10001',
     workspace,
+    web: { search: true, fetch: true, browser: false, maxResults: 5 },
     commands: [{ trigger: '查一下', match: 'prefix', mode: 'ai', text: '用搜索查证' }],
     socials: [{ platform: 'B站', handle: 'demo' }],
   })
@@ -162,7 +165,7 @@ try {
   assert.match(read.text, /Hello/)
 
   // Disabling fetch blocks the built-in web tool through the guard.
-  saveAccount(dataDir, { id: 'tester', name: '测试机器人', web: { fetch: false, search: true, maxResults: 5 } })
+  saveAccount(dataDir, { id: 'tester', name: '测试机器人', web: { fetch: false, search: true, browser: true, maxResults: 5 } })
   const blocked = guards[0]({ agent, name: 'web_fetch' })
   assert.match(String(blocked?.reason || blocked), /网页阅读已关闭/)
   const allowed = guards[0]({ agent, name: 'web_search' })
@@ -172,6 +175,50 @@ try {
   assert.match(disabledPrompt, /内置浏览器开启/)
   assert.match(disabledPrompt, /用户发来链接时用 ai_browser/)
   assert.doesNotMatch(disabledPrompt, /用户发来链接时，用 ai_web_read/)
+
+  // Group chats: search requires an explicit @ of the bot, and one user
+  // message may spend only one paid search by default.
+  let groupText = '[现在是 12:00]\n⟨群友 (20002) 12:00⟩ 随便聊聊'
+  let groupMessageId = 'group-msg-1'
+  const groupAgent = {
+    session: {
+      header: { id: groupSessionId, cwd: join(workspace, '会话', '群_30003') },
+      deriveMessages() {
+        return [{
+          id: groupMessageId,
+          role: 'user',
+          source: { kind: 'user' },
+          content: [{ type: 'text', text: groupText }],
+        }]
+      },
+    },
+    ctx: { effect(fn) { return fn() } },
+  }
+  const groupNoMention = guards[0]({ agent: groupAgent, name: 'web_search' })
+  assert.match(String(groupNoMention?.reason || groupNoMention), /群聊里默认只有当前消息明确 @/)
+
+  groupText = '⟨群友 (20002) 12:00⟩ @测试机器人 帮我查一下'
+  assert.equal(guards[0]({ agent: groupAgent, name: 'web_search' }), undefined)
+  const groupSecond = guards[0]({ agent: groupAgent, name: 'web_search' })
+  assert.match(String(groupSecond?.reason || groupSecond), /最多允许 1 次/)
+
+  groupMessageId = 'group-msg-2'
+  assert.equal(guards[0]({ agent: groupAgent, name: 'web_search' }), undefined)
+
+  groupMessageId = 'group-msg-3'
+  groupText = '⟨群友 (20002) 12:00⟩ @全体成员 帮我查一下'
+  const groupAtAll = guards[0]({ agent: groupAgent, name: 'web_search' })
+  assert.match(String(groupAtAll?.reason || groupAtAll), /群聊里默认只有当前消息明确 @/)
+
+  groupMessageId = 'group-msg-4'
+  groupText = [
+    '[群聊最近消息]',
+    '⟨群友 (20002) 12:00⟩ @测试机器人 之前叫过',
+    '[群聊最近消息结束]',
+    '⟨群友 (20002) 12:01⟩ 现在这条没叫你',
+  ].join('\n')
+  const groupOldMention = guards[0]({ agent: groupAgent, name: 'web_search' })
+  assert.match(String(groupOldMention?.reason || groupOldMention), /群聊里默认只有当前消息明确 @/)
 
   // The account tool can add an AI-owned document.
   const added = await tools.get('ai_account').execute({ action: 'add_doc', title: '手记', text: 'hello' }, { agent, signal: new AbortController().signal })

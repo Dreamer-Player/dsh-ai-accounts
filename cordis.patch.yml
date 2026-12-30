@@ -12,6 +12,12 @@
         qqStateRoot: ''
         # 搜索后自动补来源正文（默认关闭，确认不会拖垮宿主后再手动打开）
         autoRead: false
-        autoUseBrowser: true
-        autoReadPages: 2
-        autoReadChars: 6000
+        # 手动读页时自动用内置浏览器（默认关闭，先用 HTTP；需要时再打开）
+        autoUseBrowser: false
+        # 即使打开自动读页，也默认只补 1 个来源、3000 字，控制消耗
+        autoReadPages: 1
+        autoReadChars: 3000
+        # 群聊默认只有被 @ 时才允许搜索/读页
+        groupSearchRequiresMention: true
+        # 同一条用户消息默认最多搜索 1 次；0 表示不限制
+        maxSearchesPerTurn: 1

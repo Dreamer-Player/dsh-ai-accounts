@@ -33,6 +33,11 @@ try {
     workspace,
   })
   assert.equal(first.account.id, '测试-ai'.replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-+|-+$/g, ''))
+  // New accounts default to all web abilities off to avoid paid searches.
+  assert.deepEqual(
+    { search: first.account.web.search, fetch: first.account.web.fetch, browser: first.account.web.browser },
+    { search: false, fetch: false, browser: false },
+  )
   assert.equal(accountForCwd(loadRegistry(dataDir), workspace)?.id, first.account.id)
   assert.equal(accountForCwd(loadRegistry(dataDir), child)?.id, first.account.id)
 
@@ -131,7 +136,7 @@ try {
         ],
       }
     },
-  }, first.account, 'test')
+  }, { ...first.account, web: { ...first.account.web, search: true } }, 'test')
   assert.deepEqual(searched.sources.map((item) => item.url), ['https://example.com/good'])
 
   console.log('store tests passed')

@@ -49,11 +49,19 @@
 
 默认关闭；确认云上 DSH 与浏览器稳定后，在插件配置里设 `autoRead: true` 再开启。开启后，当账号启用搜索、HTTP 阅读或内置浏览器时，插件会在现有网页工具执行后自动接一步：
 
-- 搜索工具（`web_search`、`multi_search`、`platform_search`、`ai_web_search` 等）成功后，自动读取前 2 个来源，把正文附在同一个工具结果里。`research`、缓存搜索和测试工具不重复处理。
-- 读取工具（`web_fetch`、`ai_web_read` 等）在账号开启内置浏览器且本机可用时，会改用无头浏览器读取；否则保留原来的 HTTP 结果。
-- 自动读取优先用浏览器，读不到再退回 HTTP。搜索工具本身也会按账号拦截关闭的能力。
+- 搜索工具（`web_search`、`multi_search`、`platform_search`、`ai_web_search` 等）成功后，自动读取前 1 个来源，把正文附在同一个工具结果里。`research`、缓存搜索和测试工具不重复处理。
+- 读取工具（`web_fetch`、`ai_web_read` 等）在 `autoUseBrowser: true`、账号开启内置浏览器且本机可用时，会改用无头浏览器读取；否则保留原来的 HTTP 结果。
+- 自动读取默认先用 HTTP；`autoUseBrowser: true` 时才优先用浏览器。搜索工具本身也会按账号拦截关闭的能力。
 - 不需要给 AI 配置“先搜索再打开”的专属指令；AI 正常调用原生网页工具即可。
-- 配置项：`autoRead`（默认关，0.3.1 起）、`autoUseBrowser`（默认开）、`autoReadPages`（默认 2）、`autoReadChars`（默认 6000）。
+- 配置项：`autoRead`（默认关，0.3.1 起）、`autoUseBrowser`（默认关，0.3.2 起）、`autoReadPages`（默认 1）、`autoReadChars`（默认 3000）。
+
+## 省额度与群聊
+
+- 新账号的 `search` / `fetch` / `browser` 默认全关（`DEFAULT_WEB`）；账号编辑器新建时也默认不勾。
+- 群聊里如果当前消息没有明确 @ 机器人，`groupSearchRequiresMention`（默认开）会拦住网页搜索、读链接和浏览器工具。当前消息从 `agent.session.deriveMessages()` 的最后一条用户消息读取；QQ 适配器会跳过前面补进来的群历史，避免旧的 @ 授权新搜索。
+- `maxSearchesPerTurn`（默认 1）按“同一会话 + 同一条用户消息”限制付费搜索次数；原生 `web_search` 的多个 `queries` 按查询数计数，`research` 按一次计。`cache_search` / `free_search_test` 不计数。超预算直接由 guard 拒绝，不扣下一次费用。
+- 提示词里也要求模型：用户没明确要查资料、或能直接回答时不要搜索；同一条消息默认只搜一次。
+- 默认搜索只覆盖当前账号开启的能力；内置浏览器和自动读页默认关闭。
 
 ## 与 QQ 插件的关系
 

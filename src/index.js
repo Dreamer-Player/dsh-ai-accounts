@@ -24,7 +24,7 @@ import {
 } from './store.js'
 import { fetchWithAccount, searchWithAccount } from './web.js'
 import { browserAvailable, browserRead } from './browser.js'
-import { readQqSessionIndex, resolveQqIdentity } from './qq-identity.js'
+import { peerFromCwd, readQqSessionIndex, resolveQqIdentity } from './qq-identity.js'
 import { collectResultUrls, urlFromArguments } from './auto-read.js'
 
 const PREFIX = '/api/ai-accounts'
@@ -51,6 +51,8 @@ const FETCH_TOOL_NAMES = new Set([
   'research',
 ])
 const BROWSER_TOOL_NAMES = new Set(['ai_browser'])
+const COUNTED_SEARCH_TOOL_NAMES = new Set([...SEARCH_TOOL_NAMES].filter((name) => name !== 'free_search_test' && name !== 'cache_search'))
+const GROUP_GATED_TOOL_NAMES = new Set([...SEARCH_TOOL_NAMES, ...FETCH_TOOL_NAMES, ...BROWSER_TOOL_NAMES])
 const AUTO_READ_SKIP = new Set(['research', 'free_search_test', 'cache_search', 'domain_search'])
 const AUTO_BROWSER_READ_TOOLS = new Set(['web_fetch', 'ai_web_read', 'qq_web_read', 'read_link', 'open_link'])
 
@@ -72,6 +74,62 @@ function intSetting(value, fallback, min, max) {
   const number = Number(value)
   if (!Number.isFinite(number)) return fallback
   return Math.min(max, Math.max(min, Math.round(number)))
+}
+
+function textOfContent(content) {
+  if (!Array.isArray(content)) return ''
+  return content
+    .map((block) => (block?.type === 'text' ? String(block.text ?? '') : ''))
+    .filter(Boolean)
+    .join('\n')
+}
+
+/** The durable user message that opened the current turn. */
+function latestUserMessage(agent) {
+  try {
+    const messages = agent?.session?.deriveMessages?.()
+    if (!Array.isArray(messages)) return null
+    for (let index = messages.length - 1; index >= 0; index -= 1) {
+      const message = messages[index]
+      if (!message || message.role !== 'user') continue
+      if (message.source?.kind && message.source.kind !== 'user') continue
+      return message
+    }
+  } catch {
+    /* fall through: without the current message we treat the group gate as closed */
+  }
+  return null
+}
+
+function latestUserText(agent) {
+  return textOfContent(latestUserMessage(agent)?.content)
+}
+
+/** The QQ adapter prepends skipped group history; never let an old @ grant a new search. */
+function currentGroupText(text) {
+  const value = String(text ?? '')
+  const marker = '[群聊最近消息结束]'
+  const end = value.indexOf(marker)
+  return end >= 0 ? value.slice(end + marker.length) : value
+}
+
+function groupMessageMentions(text) {
+  const value = currentGroupText(text)
+  for (const match of value.matchAll(/@([^\s@]+)/g)) {
+    const name = String(match[1] ?? '').replace(/[，。,.!?！？:：;；)）]+$/g, '')
+    if (!name) continue
+    if (name === '全体成员' || name === '所有人') continue
+    return true
+  }
+  return false
+}
+
+function searchUnits(execution) {
+  if (!COUNTED_SEARCH_TOOL_NAMES.has(execution?.name)) return 0
+  if (execution.name === 'web_search' && Array.isArray(execution.arguments?.queries)) {
+    return Math.max(1, execution.arguments.queries.length)
+  }
+  return 1
 }
 
 function localDate(value) {
@@ -222,7 +280,7 @@ function summaryOf(account) {
   }
 }
 
-function accountPrompt(account, browserReady = false, autoRead = true) {
+function accountPrompt(account, browserReady = false, autoRead = true, maxSearchesPerTurn = 1, groupSearchRequiresMention = true) {
   if (!account || !account.enabled) return ''
   const lines = ['【AI 账号中心】']
   const identity = [account.platformId, account.appId ? `AppID ${account.appId}` : ''].filter(Boolean).join(' · ')
@@ -269,6 +327,17 @@ function accountPrompt(account, browserReady = false, autoRead = true) {
     }
   } else {
     lines.push('这个账号的网页搜索已关闭：不要调用搜索工具，也不要改用其它搜索工具绕过。')
+  }
+  if (account.web.search) {
+    const budgetLine = maxSearchesPerTurn > 0
+      ? `同一条用户消息默认最多搜索 ${maxSearchesPerTurn} 次（超过会被权限层拦住，避免重复扣费）。`
+      : '同一条用户消息不要进行没有意义的重复搜索。'
+    lines.push(
+      `网页搜索按次消耗额度：只在用户明确要求查资料，或回答必须依赖最新外部信息时才搜索；不要为了闲聊、复述、确认或“顺手查一下”而搜索。能直接回答就不搜，一次查询通常就够。${budgetLine}`,
+    )
+    if (groupSearchRequiresMention) {
+      lines.push('群聊中默认只有当前消息明确 @ 你时才允许使用网页搜索、读链接或内置浏览器；没有被 @ 时会被权限层拦住，不要尝试绕过。')
+    }
   }
   const readTools = [
     ...(account.web.fetch ? ['ai_web_read'] : []),
@@ -392,9 +461,13 @@ export function apply(ctx, config) {
   const dataDir = resolveDataDir(config)
   const browserReady = browserAvailable(config)
   const autoRead = config?.autoRead === true
-  const autoUseBrowser = config?.autoUseBrowser !== false
-  const autoReadPages = intSetting(config?.autoReadPages, 2, 1, 5)
-  const autoReadChars = intSetting(config?.autoReadChars, 6000, 1000, 16000)
+  const autoUseBrowser = config?.autoUseBrowser === true
+  const autoReadPages = intSetting(config?.autoReadPages, 1, 1, 5)
+  const autoReadChars = intSetting(config?.autoReadChars, 3000, 1000, 16000)
+  const groupSearchRequiresMention = config?.groupSearchRequiresMention !== false
+  const maxSearchesPerTurn = intSetting(config?.maxSearchesPerTurn, 1, 0, 5)
+  /** One entry per session: the last user message reached and its paid-search count. */
+  const searchCounts = new Map()
   const logger = ctx.logger
   try {
     mkdirSync(dataDir, { recursive: true })
@@ -418,7 +491,7 @@ export function apply(ctx, config) {
         order: 950,
         text: () => {
           const { account } = resolveForAgent(ctx, dataDir, config, agent)
-          return accountPrompt(account, browserReady, autoRead)
+          return accountPrompt(account, browserReady, autoRead, maxSearchesPerTurn, groupSearchRequiresMention)
         },
       }))
     } catch (err) {
@@ -668,7 +741,7 @@ export function apply(ctx, config) {
     // and execution, so the hard policy is a guard rather than only the when().
     try {
       scoped.effect(() => tools.guard((execution) => {
-        const { account } = resolveForAgent(ctx, dataDir, config, execution?.agent)
+        const { account, cwd } = resolveForAgent(ctx, dataDir, config, execution?.agent)
         if (!account) return undefined
         const blockedWeb = !account.enabled
         if (blockedWeb && (SEARCH_TOOL_NAMES.has(execution.name) || FETCH_TOOL_NAMES.has(execution.name) || BROWSER_TOOL_NAMES.has(execution.name))) {
@@ -694,6 +767,37 @@ export function apply(ctx, config) {
             reason: '这个 AI 账号的内置浏览器已关闭（在侧栏「AI 账号」里调整）。',
             info: { name: 'ai-accounts', code: 'WEB_BROWSER_DISABLED' },
           }
+        }
+        if (
+          !blockedWeb
+          && groupSearchRequiresMention
+          && GROUP_GATED_TOOL_NAMES.has(execution.name)
+          && peerFromCwd(cwd)?.scope === 'group'
+        ) {
+          if (!groupMessageMentions(latestUserText(execution.agent))) {
+            return {
+              reason: '群聊里默认只有当前消息明确 @ 你时才允许联网搜索/读页。要查资料请先 @ 我；没被 @ 时不要搜索，避免消耗额度。',
+              info: { name: 'ai-accounts', code: 'GROUP_SEARCH_NEEDS_MENTION' },
+            }
+          }
+        }
+        const units = searchUnits(execution)
+        if (!blockedWeb && maxSearchesPerTurn > 0 && units > 0) {
+          const sessionId = agentSessionId(execution.agent) || ''
+          const message = latestUserMessage(execution.agent)
+          const messageKey = String(message?.id ?? latestUserText(execution.agent))
+          let state = searchCounts.get(sessionId)
+          if (!state || state.messageKey !== messageKey) {
+            state = { messageKey, count: 0 }
+            searchCounts.set(sessionId, state)
+          }
+          if (state.count + units > maxSearchesPerTurn) {
+            return {
+              reason: `同一条用户消息最多允许 ${maxSearchesPerTurn} 次网页搜索（避免重复扣费）。请直接用已有结果回答；确实还要查，请让用户再发一条消息或调高 maxSearchesPerTurn。`,
+              info: { name: 'ai-accounts', code: 'SEARCH_BUDGET_EXCEEDED' },
+            }
+          }
+          state.count += units
         }
         return undefined
       }), 'ai accounts tool guard')
