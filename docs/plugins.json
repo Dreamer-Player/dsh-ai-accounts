@@ -15,22 +15,5 @@
     "pdf": "dsh-ai-accounts.pdf",
     "featured": true,
     "updated": "2026-12-31"
-  },
-  {
-    "id": "dsh-qq-vision",
-    "name": "QQ 识图",
-    "package": "dsh-qq-vision",
-    "version": "0.3.0",
-    "status": "可用",
-    "tagline": "把 QQ 图片交给便宜的视觉模型，主模型只看文字。",
-    "description": "收到 QQ 图片后先用便宜的视觉模型转成一两句中文和图内文字，再注入主模型；主模型不碰原图，省 token。支持多个 QQAI 的群聊 / 私聊分别开关，开关指令可自定义。",
-    "tags": ["DSH", "QQ", "识图", "省 token"],
-    "repo": "https://github.com/Dreamer-Player/dsh-qq-vision",
-    "npm": "https://www.npmjs.com/package/dsh-qq-vision",
-    "hub": "",
-    "page": "dsh-qq-vision.html",
-    "pdf": "",
-    "featured": false,
-    "updated": "2026-12-29"
   }
 ]
