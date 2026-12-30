@@ -6,9 +6,7 @@
 
 这个 DSH 插件适合“同一个 DSH 里养着多只 QQ AI / 官方机器人”的场景：每只 AI 可以单独开关网页搜索、HTTP 阅读、内置无头浏览器，单独维护社交账号、文档资料库和触发指令。它不负责连接 QQ，QQ 收发仍由 `dsh-qq-onebot` 等通道插件完成。
 
-每次版本的更新说明见 [CHANGELOG.md](CHANGELOG.md)。插件主页（公开索引）：https://laptop-6u5k844t.tail317928.ts.net:9443/ — 本插件的在线介绍与更新日志：https://laptop-6u5k844t.tail317928.ts.net:9443/dsh-ai-accounts.html
-
-GitHub Pages 备用地址（Actions 恢复后可用）：https://dreamer-player.github.io/dsh-ai-accounts/
+每次版本的更新说明见 [CHANGELOG.md](CHANGELOG.md)。完整文字版（介绍 + 全部版本日志）：[dsh-ai-accounts-插件介绍与更新日志.md](dsh-ai-accounts-插件介绍与更新日志.md)。
 
 ## 安装
 
