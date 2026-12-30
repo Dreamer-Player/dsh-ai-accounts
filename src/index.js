@@ -221,6 +221,16 @@ function qqSelfIdForAgent(ctx, dataDir, config, agent, registry) {
   return qqId
 }
 
+function qqScopeForAgent(ctx, dataDir, config, agent) {
+  const sessionId = agentSessionId(agent)
+  if (sessionId) {
+    const root = qqStateRoot(ctx, dataDir, config)
+    const scope = qqSessionIndex(root).scopeBySession?.get(sessionId)
+    if (scope) return scope
+  }
+  return peerFromCwd(sessionCwd(ctx, agent))?.scope || ''
+}
+
 function accountByQqId(registry, qqId, cwd) {
   const wanted = clean(qqId, 160)
   if (!wanted) return undefined
@@ -741,7 +751,7 @@ export function apply(ctx, config) {
     // and execution, so the hard policy is a guard rather than only the when().
     try {
       scoped.effect(() => tools.guard((execution) => {
-        const { account, cwd } = resolveForAgent(ctx, dataDir, config, execution?.agent)
+        const { account } = resolveForAgent(ctx, dataDir, config, execution?.agent)
         if (!account) return undefined
         const blockedWeb = !account.enabled
         if (blockedWeb && (SEARCH_TOOL_NAMES.has(execution.name) || FETCH_TOOL_NAMES.has(execution.name) || BROWSER_TOOL_NAMES.has(execution.name))) {
@@ -772,7 +782,7 @@ export function apply(ctx, config) {
           !blockedWeb
           && groupSearchRequiresMention
           && GROUP_GATED_TOOL_NAMES.has(execution.name)
-          && peerFromCwd(cwd)?.scope === 'group'
+          && qqScopeForAgent(ctx, dataDir, config, execution.agent) === 'group'
         ) {
           if (!groupMessageMentions(latestUserText(execution.agent))) {
             return {

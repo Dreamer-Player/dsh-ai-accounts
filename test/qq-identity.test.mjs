@@ -53,7 +53,10 @@ try {
 
   const index = readQqSessionIndex(root)
   assert.equal(index.bySession.get('actual-group-session-rmx1abc'), botId)
+  assert.equal(index.scopeBySession.get('actual-group-session-rmx1abc'), 'group')
+  assert.equal(index.scopeBySession.get(derivedPrivate), 'private')
   assert.equal(index.bySession.get(deriveSessionId(`qq:${botId}:group:30003@world2#2`)), botId)
+  assert.equal(index.scopeBySession.get(deriveSessionId(`qq:${botId}:group:30003@world2#2`)), 'group')
   assert.equal(
     resolveQqIdentity({
       sessionId: 'actual-group-session-rmx1abc',

@@ -66,6 +66,7 @@ export function listQqStateFiles(root) {
  */
 export function readQqSessionIndex(root) {
   const bySession = new Map()
+  const scopeBySession = new Map()
   const worlds = new Set(DEFAULT_WORLDS)
   const files = listQqStateFiles(root)
   for (const file of files) {
@@ -80,7 +81,10 @@ export function readQqSessionIndex(root) {
       if (!parsed) continue
       worlds.add(parsed.world)
       const sessionId = String(value ?? '').trim()
-      if (sessionId) bySession.set(sessionId, parsed.selfId)
+      if (sessionId) {
+        bySession.set(sessionId, parsed.selfId)
+        scopeBySession.set(sessionId, parsed.scope)
+      }
     }
     for (const [key, rawCount] of Object.entries(data?.gens ?? {})) {
       const parsed = parseQqKey(key)
@@ -89,11 +93,13 @@ export function readQqSessionIndex(root) {
       const count = Math.max(0, Math.min(50, Number(rawCount) || 0))
       for (let generation = 0; generation <= count; generation += 1) {
         const generationKey = generation === 0 ? key : `${key}#${generation}`
-        bySession.set(deriveSessionId(generationKey), parsed.selfId)
+        const sessionId = deriveSessionId(generationKey)
+        bySession.set(sessionId, parsed.selfId)
+        scopeBySession.set(sessionId, parsed.scope)
       }
     }
   }
-  return { bySession, worlds, files }
+  return { bySession, scopeBySession, worlds, files }
 }
 
 function normalizedIds(ids) {

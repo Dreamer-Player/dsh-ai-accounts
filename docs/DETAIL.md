@@ -58,7 +58,7 @@
 ## 省额度与群聊
 
 - 新账号的 `search` / `fetch` / `browser` 默认全关（`DEFAULT_WEB`）；账号编辑器新建时也默认不勾。
-- 群聊里如果当前消息没有明确 @ 机器人，`groupSearchRequiresMention`（默认开）会拦住网页搜索、读链接和浏览器工具。当前消息从 `agent.session.deriveMessages()` 的最后一条用户消息读取；QQ 适配器会跳过前面补进来的群历史，避免旧的 @ 授权新搜索。
+- 群聊里如果当前消息没有明确 @ 机器人，`groupSearchRequiresMention`（默认开）会拦住网页搜索、读链接和浏览器工具。群聊身份优先从 `dsh-qq` 的 `session-state.json` 里的 `group` scope 判断，读不到再看 cwd 是否在 `群_*` 目录。当前消息从 `agent.session.deriveMessages()` 的最后一条用户消息读取；QQ 适配器会跳过前面补进来的群历史，避免旧的 @ 授权新搜索。
 - `maxSearchesPerTurn`（默认 1）按“同一会话 + 同一条用户消息”限制付费搜索次数；原生 `web_search` 的多个 `queries` 按查询数计数，`research` 按一次计。`cache_search` / `free_search_test` 不计数。超预算直接由 guard 拒绝，不扣下一次费用。
 - 提示词里也要求模型：用户没明确要查资料、或能直接回答时不要搜索；同一条消息默认只搜一次。
 - 默认搜索只覆盖当前账号开启的能力；内置浏览器和自动读页默认关闭。

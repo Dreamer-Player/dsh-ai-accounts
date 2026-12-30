@@ -182,7 +182,7 @@ try {
   let groupMessageId = 'group-msg-1'
   const groupAgent = {
     session: {
-      header: { id: groupSessionId, cwd: join(workspace, '会话', '群_30003') },
+      header: { id: groupSessionId, cwd: workspace },
       deriveMessages() {
         return [{
           id: groupMessageId,
