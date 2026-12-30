@@ -360,7 +360,10 @@
 
     async function loadPlugins() {
       try {
-        const response = await fetch('plugins.json', { cache: 'no-store' });
+        const source = PREVIEW
+          ? 'https://raw.githubusercontent.com/Dreamer-Player/dsh-ai-accounts/main/docs/plugins.json'
+          : 'plugins.json';
+        const response = await fetch(source, { cache: 'no-store' });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const data = await response.json();
         if (Array.isArray(data) && data.length) plugins = data;
