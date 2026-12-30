@@ -10,3 +10,8 @@
         browserPath: ''
         # dsh-qq-onebot 的会话状态目录；留空自动用 $DSH_HOME 下的 dsh-qq*
         qqStateRoot: ''
+        # 搜索后自动补来源正文；普通抓取不完整时自动回退到内置浏览器
+        autoRead: true
+        autoUseBrowser: true
+        autoReadPages: 2
+        autoReadChars: 6000

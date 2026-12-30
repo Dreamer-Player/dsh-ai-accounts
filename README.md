@@ -47,6 +47,22 @@ dsh plugin --profile web add github:Dreamer-Player/dsh-ai-accounts
 
 所以用 `dsh-qq-onebot` 时，QQ 号填对就能匹配上，工作目录只是安全回退。换用其它 QQ 适配器，或者 `dsh-qq` 还没写出会话记录时，仍然可以用工作目录或 `accountId`。`dsh-qq` 的数据不在 `$DSH_HOME` 下时，可以在插件配置里设置 `qqStateRoot`。
 
+## 自动读网页
+
+当前账号启用了网页搜索、HTTP 阅读或内置浏览器后，插件会自动把“搜一下”和“打开原文”接起来，不需要给每个账号写触发指令：
+
+- 搜索工具（`web_search`、`multi_search`、`platform_search`、`ai_web_search` 等）返回后，自动打开前 2 个来源，把正文附在同一个工具结果里。
+- 读取工具（`web_fetch`、`ai_web_read` 等）在账号开启内置浏览器时，会用无头浏览器重新读取，返回更完整的正文。
+- 自动读取优先使用内置浏览器（账号开启且本机可用时），否则退回 HTTP 阅读。
+- AI 正常调用原生 `web_search` / `web_fetch` 也能触发；不必先学会 `ai_*` 工具名。
+
+插件配置项：
+
+- `autoRead`：总开关，默认 `true`。
+- `autoUseBrowser`：自动读页优先用浏览器，默认 `true`。
+- `autoReadPages`：每次搜索最多自动读几个来源，默认 2，范围 1–5。
+- `autoReadChars`：每篇自动读入的正文字符数上限，默认 6000。
+
 ## 它不做什么
 
 - 不连接 QQ，也不实现 QQ 官方机器人协议；需要搭配你自己的通道插件（例如 `dsh-qq-onebot`）。

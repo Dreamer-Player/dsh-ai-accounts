@@ -178,6 +178,27 @@ try {
   assert.equal(added.ok, true)
   assert.equal(loadRegistry(dataDir).accounts[0].docs.length, 1)
 
+  // Native web search results get account-selected page text appended,
+  // without the caller having to call ai_web_read.
+  saveAccount(dataDir, { id: 'tester', name: '测试机器人', web: { search: true, fetch: true, browser: false, maxResults: 5 } })
+  const postExecute = listeners.get('tools/post-execute')
+  assert.equal(typeof postExecute, 'function')
+  const augmented = await postExecute(
+    { agent, name: 'web_search', arguments: { query: 'demo' } },
+    {
+      isError: false,
+      value: { sources: [{ url: 'https://example.com/a', title: 'Example A' }] },
+      content: [{ type: 'text', text: 'search snippets' }],
+    },
+    async () => ({ kind: 'accept' }),
+  )
+  assert.equal(augmented.kind, 'accept')
+  assert.ok(Array.isArray(augmented.content))
+  const autoText = augmented.content.map((block) => block.text || '').join('\n')
+  assert.match(autoText, /AI 账号中心/)
+  assert.match(autoText, /URL: https:\/\/example\.com\/a/)
+  assert.match(autoText, /Hello/)
+
   console.log('apply tests passed')
 } finally {
   for (const cleanup of cleanups.reverse()) {

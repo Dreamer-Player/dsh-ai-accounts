@@ -1,6 +1,6 @@
 {
   "name": "dsh-ai-accounts",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Per-bot AI account center for DeepSeek Harness: web search, a data-mode browser, social accounts, documents, and per-account commands.",
   "type": "module",
   "main": "./src/index.js",
@@ -31,7 +31,7 @@
     "dsh": ">=0.2.0"
   },
   "scripts": {
-    "test": "node test/store.test.mjs && node test/qq-identity.test.mjs && node test/apply.test.mjs && node test/browser-security.test.mjs"
+    "test": "node test/store.test.mjs && node test/qq-identity.test.mjs && node test/auto-read.test.mjs && node test/apply.test.mjs && node test/browser-security.test.mjs"
   },
   "exports": {
     ".": "./src/index.js",
