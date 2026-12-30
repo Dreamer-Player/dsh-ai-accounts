@@ -75,7 +75,7 @@ dsh plugin --profile web add github:Dreamer-Player/dsh-ai-accounts
 
 - DSH `>= 0.2.0`，Node `>= 22`。
 - 内置浏览器需要 Microsoft Edge 或 Google Chrome。
-- 网页搜索/阅读底层使用 DSH 的 `web` 服务；没有配置搜索 provider 时，`ai_web_search` 可能不可用。
+- 网页搜索/阅读底层使用 DSH 的 `web` 服务；需要有一个已注册的 web provider。若“测试搜索”报 `configured web provider "ddg" is not registered`，说明当前 DSH profile 的 provider 指向 `ddg`，但没安装/启用注册它的 `dsh-free-search`。在报错的那个 profile 安装并启用 `dsh-free-search` 后重启宿主，或在 DSH 里换成一个已注册的 web provider。
 - 主要开发和测试环境：Windows。浏览器自动探测同时包含 macOS/Linux 的常见 Chrome/Chromium 路径。
 
 ## 隐私与数据
